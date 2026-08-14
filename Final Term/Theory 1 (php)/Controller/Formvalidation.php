@@ -1,9 +1,16 @@
 <?php
+session_start();
+
 $name="";
 $email="";
 $website="";
 $comment="";
 $gender="";
+
+if(isset($_COOKIE["remember_user"]))
+    {
+        $name = $_COOKIE["remember_user"];
+    }
 
 if($_SERVER["REQUEST_METHOD"] == "POST")
     {
@@ -12,6 +19,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST")
         $website=trim($_POST["website"] ?? "");
         $comment=trim($_POST["comment"] ?? "");
         $gender=trim($_POST["gender"] ?? "");
+        $remember = isset($_POST["rememberuser"]) && $_POST["rememberuser"] === "1";
 
         if(!empty($name))
             {
@@ -56,6 +64,14 @@ if($_SERVER["REQUEST_METHOD"] == "POST")
             }
             else{
                 echo "Gender is Required";
+            }
+
+        if($remember)
+            {
+                setcookie("remember_user", $name, time()+86400*30, "/");
+            }
+            else{
+                setcookie("remember_user", "", time()-3600, "/");
             }
     }
 ?>
